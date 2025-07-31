@@ -107,24 +107,44 @@
         <button id="isEkle" class="btn btn-sm btn-secondary">Yeni İş Ekle</button>
 
         <!-- Dosya -->
+        <!-- Modify the existing Dosya section in your Edit.cshtml -->
         <div class="mb-3 mt-4">
             <label>Mevcut Dosya</label><br />
-            @if (Model.Dosyalar?.FirstOrDefault() != null)
+            @if (Model.Dosyalar != null && Model.Dosyalar.Any())
             {
-
-
-                var dosya = Model.Dosyalar.First();
-                var uzanti = System.IO.Path.GetExtension(dosya.DosyaYolu)?.ToLower();
-                if (uzanti == ".pdf")
+                foreach (var dosya in Model.Dosyalar)
                 {
-                    <embed src="@Url.Content(dosya.DosyaYolu)" type="application/pdf" width="200px" height="200px" />
-                }
-                else
-                {
-                    <img id="guncelResim" src="@Url.Content(dosya.DosyaYolu)" class="image" />
+                    var uzanti = System.IO.Path.GetExtension(dosya.DosyaYolu)?.ToLower();
+                    <div class="mb-2 file-container" data-fileid="@dosya.DosyaId">
+                        @if (uzanti == ".pdf")
+                        {
+                            <div>
+                                <label>Yüklenmiş PDF:</label>
+                                <button class="btn btn-sm btn-danger delete-file float-end" data-fileid="@dosya.DosyaId">Sil</button>
+                                <br />
+                                <embed src="@Url.Content(dosya.DosyaYolu)" type="application/pdf" width="400px" height="300px" />
+                            </div>
+                        }
+                        else if (uzanti == ".jpg" || uzanti == ".jpeg" || uzanti == ".png")
+                        {
+                            <div>
+                                <label>Yüklenmiş Görsel:</label>
+                                <button class="btn btn-sm btn-danger delete-file float-end" data-fileid="@dosya.DosyaId">Sil</button>
+                                <br />
+                                <img src="@Url.Content(dosya.DosyaYolu)" class="image" />
+                            </div>
+                        }
+                    </div>
                 }
             }
         </div>
+        }
+        }
+        }
+
+
+        }
+    </div>
 
         <!-- Resim Yükle -->
         <div class="mb-3">
@@ -147,49 +167,53 @@
             <button id="guncelle" class="btn btn-success">Güncelle</button>
         </div>
     </div>
-
     <script>
-        // Okul Ekle
+        // Add new school
         $('#okulEkle').click(function () {
             $('#okulTable tbody').append(`
-                    <tr>
-                        <td><input type="text" class="form-control" /></td>
-                        <td><input type="text" class="form-control" /></td>
-                        <td><input type="text" class="form-control" /></td>
-                    </tr>`);
+                <tr>
+                    <td><input type="text" class="form-control" /></td>
+                    <td><input type="text" class="form-control" /></td>
+                    <td><input type="text" class="form-control" /></td>
+                </tr>`);
         });
 
-        // İş Ekle
+        // Add new job
         $('#isEkle').click(function () {
             $('#isTable tbody').append(`
-                    <tr>
-                        <td><input type="text" class="form-control" /></td>
-                        <td><input type="text" class="form-control" /></td>
-                        <td><input type="date" class="form-control" /></td>
-                        <td><input type="date" class="form-control" /></td>
-                    </tr>`);
+                <tr>
+                    <td><input type="text" class="form-control" /></td>
+                    <td><input type="text" class="form-control" /></td>
+                    <td><input type="date" class="form-control" /></td>
+                    <td><input type="date" class="form-control" /></td>
+                </tr>`);
         });
 
-        // Dosya Yükleme
-        $('#fileUpload').on('change', function () {
-            const file = this.files[0];
-            const preview = $('#filePreview');
+        // Handle image upload
+        $('#imageUpload').on('change', function () {
+            uploadFile(this.files[0], '#hiddenImagePath', '#imagePreview');
+        });
 
+        // Handle PDF upload
+        $('#pdfUpload').on('change', function () {
+            uploadFile(this.files[0], '#hiddenPdfPath', '#pdfPreview');
+        });
+
+        // Common upload handler
+        function uploadFile(file, hiddenFieldSelector, previewContainerSelector) {
             if (!file) return;
 
-            const fileType = file.type;
             const reader = new FileReader();
-
             reader.onload = function (e) {
+                const fileType = file.type;
                 if (fileType.startsWith('image/')) {
-                    preview.html(`<img src="${e.target.result}" class="image" />`);
+                    $(previewContainerSelector).html(`<img src="${e.target.result}" class="image" />`);
                 } else if (fileType === 'application/pdf') {
-                    preview.html(`<embed src="${e.target.result}" type="application/pdf" width="200px" height="200px" />`);
+                    $(previewContainerSelector).html(`<embed src="${e.target.result}" type="application/pdf" width="200px" height="200px" />`);
                 } else {
-                    preview.html('Önizleme desteklenmiyor.');
+                    $(previewContainerSelector).html('Önizleme desteklenmiyor.');
                 }
             };
-
             reader.readAsDataURL(file);
 
             const formData = new FormData();
@@ -202,16 +226,15 @@
                 processData: false,
                 contentType: false,
                 success: function (filePath) {
-                    $('#hiddenFilePath').val(filePath);
-                    $('#guncelResim').attr('src', filePath).show();
+                    $(hiddenFieldSelector).val(filePath);
                 },
                 error: function () {
                     alert("Dosya yüklenirken hata oluştu.");
                 }
             });
-        });
+        }
 
-        // Güncelleme işlemi
+        // Handle form update
         $('#guncelle').click(function () {
             const personel = {
                 PersonelId: parseInt($('#personelId').val()),
@@ -228,6 +251,7 @@
                 Dosyalar: []
             };
 
+            // Collect school data
             $('#okulTable tbody tr').each(function () {
                 const tds = $(this).find('td');
                 personel.OkulBilgileri.push({
@@ -237,6 +261,7 @@
                 });
             });
 
+            // Collect job data
             $('#isTable tbody tr').each(function () {
                 const tds = $(this).find('td');
                 personel.IsGecmisi.push({
@@ -247,16 +272,29 @@
                 });
             });
 
-            const filePath = $('#hiddenFilePath').val();
-            if (filePath) {
+            // Collect file data (image + PDF)
+            const imagePath = $('#hiddenImagePath').val();
+            const pdfPath = $('#hiddenPdfPath').val();
+
+            if (imagePath) {
                 personel.Dosyalar.push({
-                    DosyaAdi: filePath.split('/').pop(),
-                    DosyaTuru: filePath.split('.').pop(),
-                    DosyaYolu: filePath,
+                    DosyaAdi: imagePath.split('/').pop(),
+                    DosyaTuru: imagePath.split('.').pop(),
+                    DosyaYolu: imagePath,
                     YuklenmeTarihi: new Date()
                 });
             }
 
+            if (pdfPath) {
+                personel.Dosyalar.push({
+                    DosyaAdi: pdfPath.split('/').pop(),
+                    DosyaTuru: pdfPath.split('.').pop(),
+                    DosyaYolu: pdfPath,
+                    YuklenmeTarihi: new Date()
+                });
+            }
+
+            // Send to backend
             $.ajax({
                 url: '/Personel/UpdatePersonel',
                 type: 'POST',
@@ -270,11 +308,49 @@
                         alert("Hata: " + res.error);
                     }
                 },
-                error: function (xhr, status, error) {
+                error: function () {
                     alert("Sunucu hatası oluştu.");
                 }
             });
         });
+
+
+
+
+
+
+        // Handle file deletion
+        $(document).on('click', '.delete-file', function (e) {
+            e.preventDefault();
+            const fileId = $(this).data('fileid');
+
+            if (confirm('Bu dosyayı silmek istediğinize emin misiniz?')) {
+                $.ajax({
+                    url: '/Personel/DeleteFile',
+                    type: 'POST',
+                    data: { id: fileId },
+                    success: function (res) {
+                        if (res.success) {
+                            // Remove the file container from view
+                            $(`.file-container[data-fileid="${fileId}"]`).remove();
+                            // Also clear the corresponding hidden field if this was the current file
+                            if ($('#hiddenImagePath').val().includes(res.filePath)) {
+                                $('#hiddenImagePath').val('');
+                            }
+                            if ($('#hiddenPdfPath').val().includes(res.filePath)) {
+                                $('#hiddenPdfPath').val('');
+                            }
+                        } else {
+                            alert('Silme işlemi başarısız: ' + res.error);
+                        }
+                    },
+                    error: function () {
+                        alert('Sunucu hatası oluştu.');
+                    }
+                });
+            }
+        });
     </script>
+
 </body>
 </html>

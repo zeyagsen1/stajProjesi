@@ -32,9 +32,10 @@
               "RelativeDocumentMoniker": "StajProjesi\\Views\\Personel\\Edit.cshtml",
               "ToolTip": "C:\\Users\\ibrah\\source\\repos\\StajProjesi\\StajProjesi\\Views\\Personel\\Edit.cshtml",
               "RelativeToolTip": "StajProjesi\\Views\\Personel\\Edit.cshtml",
-              "ViewState": "AgIAAH0AAAAAAAAAAAAmwIcAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAFEBAAAAAAAAAAAAAF8BAAALAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-07-24T06:49:21.366Z"
+              "WhenOpened": "2025-07-24T06:49:21.366Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -44,9 +45,10 @@
               "RelativeDocumentMoniker": "StajProjesi\\Controllers\\PersonelController.cs",
               "ToolTip": "C:\\Users\\ibrah\\source\\repos\\StajProjesi\\StajProjesi\\Controllers\\PersonelController.cs",
               "RelativeToolTip": "StajProjesi\\Controllers\\PersonelController.cs",
-              "ViewState": "AgIAAPcAAAAAAAAAAAAmwKYAAAAnAAAAAAAAAA==",
+              "ViewState": "AgIAAMoAAAAAAAAAAAAIwNMAAAAZAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-07-14T10:15:17.91Z"
+              "WhenOpened": "2025-07-14T10:15:17.91Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -56,7 +58,7 @@
               "RelativeDocumentMoniker": "StajProjesi\\Views\\Personel\\Index.cshtml",
               "ToolTip": "C:\\Users\\ibrah\\source\\repos\\StajProjesi\\StajProjesi\\Views\\Personel\\Index.cshtml",
               "RelativeToolTip": "StajProjesi\\Views\\Personel\\Index.cshtml",
-              "ViewState": "AgIAAF0AAAAAAAAAAAAAAL4AAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAADkBAAAAAAAAAAAAAEkBAAAHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2025-07-14T10:15:54.189Z",
               "EditorCaption": ""

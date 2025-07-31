@@ -153,7 +153,7 @@ namespace StajProjesi.Controllers
                 if (existing == null)
                     return Json(new { success = false, error = "Personel bulunamadı." });
 
-                // Ana alanları güncelle
+                // Update main fields
                 existing.Ad = personel.Ad;
                 existing.Soyad = personel.Soyad;
                 existing.DogumTarihi = personel.DogumTarihi;
@@ -163,11 +163,10 @@ namespace StajProjesi.Controllers
                 existing.Email = personel.Email;
                 existing.Cinsiyet = personel.Cinsiyet;
 
-                // Okul bilgilerini temizle ve güncelle
+                // Clear and update school information
                 db.OkulBilgileri.RemoveRange(existing.OkulBilgileri);
                 foreach (var okul in personel.OkulBilgileri ?? new List<OkulBilgileri>())
                 {
-                    // Boş kayıt eklenmesin
                     if (string.IsNullOrWhiteSpace(okul.OkulAdi) && string.IsNullOrWhiteSpace(okul.BolumAdi))
                         continue;
 
@@ -179,11 +178,10 @@ namespace StajProjesi.Controllers
                     });
                 }
 
-                // İş geçmişini temizle ve güncelle
+                // Clear and update work history
                 db.IsGecmisi.RemoveRange(existing.IsGecmisi);
                 foreach (var isg in personel.IsGecmisi ?? new List<IsGecmisi>())
                 {
-                    // Boş kayıt eklenmesin (firma ve pozisyon kontrolü)
                     if (string.IsNullOrWhiteSpace(isg.FirmaAdi) && string.IsNullOrWhiteSpace(isg.Pozisyon))
                         continue;
 
@@ -196,20 +194,43 @@ namespace StajProjesi.Controllers
                     });
                 }
 
-                // Dosyaları güncelle
-                if (personel.Dosyalar != null && personel.Dosyalar.Any())
+                // Handle files - updated logic
+                if (personel.Dosyalar != null)
                 {
-                    
+                    // Get list of file paths that should remain
+                    var filesToKeep = personel.Dosyalar
+                        .Where(d => !string.IsNullOrEmpty(d.DosyaYolu))
+                        .Select(d => d.DosyaYolu)
+                        .ToList();
 
+                   
+
+                    // Add new files (those that don't exist in the database yet)
                     foreach (var dosya in personel.Dosyalar)
                     {
-                        existing.Dosyalar.Add(new Dosyalar
+                        if (!existing.Dosyalar.Any(d => d.DosyaYolu == dosya.DosyaYolu))
                         {
-                            DosyaAdi = dosya.DosyaAdi,
-                            DosyaYolu = dosya.DosyaYolu,
-                            DosyaTuru = dosya.DosyaTuru,
-                            YüklenmeTarihi = DateTime.Now // Tarih eklenmeli
-                        });
+                            existing.Dosyalar.Add(new Dosyalar
+                            {
+                                DosyaAdi = dosya.DosyaAdi,
+                                DosyaYolu = dosya.DosyaYolu,
+                                DosyaTuru = dosya.DosyaTuru,
+                                YüklenmeTarihi = DateTime.Now
+                            });
+                        }
+                    }
+                }
+                else
+                {
+                    // If no files were sent, remove all existing files
+                    foreach (var file in existing.Dosyalar.ToList())
+                    {
+                        var filePath = Server.MapPath(file.DosyaYolu);
+                        if (System.IO.File.Exists(filePath))
+                        {
+                            System.IO.File.Delete(filePath);
+                        }
+                        db.Dosyalar.Remove(file);
                     }
                 }
 
@@ -261,7 +282,7 @@ namespace StajProjesi.Controllers
                             .Include("IsGecmisi")
                             .Include("Dosyalar")
                             .FirstOrDefault(p => p.PersonelId == id);
-            
+
             if (personel == null)
             {
                 return HttpNotFound();
@@ -269,6 +290,45 @@ namespace StajProjesi.Controllers
             ViewBag.dosya = personel.Dosyalar.FirstOrDefault();
             return View("Edit", personel); // Views/Personel/Edit.cshtml
         }
+
+
+
+
+        [HttpPost]
+        public JsonResult DeleteFile(int id)
+        {
+            try
+            {
+                var dosya = db.Dosyalar.Find(id);
+                if (dosya != null)
+                {
+                    // Get physical path
+                    var filePath = Server.MapPath(dosya.DosyaYolu);
+
+                    // Remove from database
+                    db.Dosyalar.Remove(dosya);
+                    db.SaveChanges();
+
+                    // Delete physical file
+                    if (System.IO.File.Exists(filePath))
+                    {
+                        System.IO.File.Delete(filePath);
+                    }
+
+                    return Json(new { success = true, filePath = dosya.DosyaYolu });
+                }
+                return Json(new { success = false, error = "Dosya bulunamadı." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, error = ex.Message });
+            }
+        }
+
+
+
+
+
 
 
 
