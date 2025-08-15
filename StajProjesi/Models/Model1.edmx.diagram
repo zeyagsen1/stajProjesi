@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="7668ceb9c70446c398f38f392208ab6c" Name="Diagram1">
+      <Diagram DiagramId="e8748d0a2566484d969d0ed84d069fa4" Name="Diagram1" ZoomLevel="47">
         <EntityTypeShape EntityType="IKProjectModel.Dosyalar" Width="1.5" PointX="3" PointY="1.25" IsExpanded="true" />
         <EntityTypeShape EntityType="IKProjectModel.IsGecmisi" Width="1.5" PointX="3" PointY="4.375" IsExpanded="true" />
         <EntityTypeShape EntityType="IKProjectModel.OkulBilgileri" Width="1.5" PointX="3" PointY="7.5" IsExpanded="true" />

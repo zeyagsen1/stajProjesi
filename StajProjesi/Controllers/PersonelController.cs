@@ -1,4 +1,7 @@
 ﻿using StajProjesi.Models;
+
+
+
 using System;
 using System.Collections.Generic;
 using System.Data.Entity.Validation;
@@ -13,7 +16,7 @@ namespace StajProjesi.Controllers
 
     public class PersonelController : Controller
     {
-        IKProjectEntities db = new IKProjectEntities();
+        IKProjectEntities1 db = new IKProjectEntities1();
 
 
         public ActionResult Index()
@@ -61,7 +64,7 @@ namespace StajProjesi.Controllers
             }
             try
             {
-                using (var db = new IKProjectEntities())
+                using (var db = new IKProjectEntities1())
                 {
                     var yeniPersonel = new Personeller
                     {
@@ -138,99 +141,96 @@ namespace StajProjesi.Controllers
                 return Json(new { success = false, error = ex.Message });
             }
         }
-
-
-        public JsonResult UpdatePersonel(Personeller personel)
+        [HttpPost]
+        public JsonResult UpdatePersonel(Personeller model)
         {
             try
             {
                 var existing = db.Personeller
-                    .Include("OkulBilgileri")
-                    .Include("IsGecmisi")
-                    .Include("Dosyalar")
-                    .FirstOrDefault(p => p.PersonelId == personel.PersonelId);
+                                 .Include("OkulBilgileri")
+                                 .Include("IsGecmisi")
+                                 .Include("Dosyalar")
+                                 .FirstOrDefault(p => p.PersonelId == model.PersonelId);
 
                 if (existing == null)
                     return Json(new { success = false, error = "Personel bulunamadı." });
 
-                // Update main fields
-                existing.Ad = personel.Ad;
-                existing.Soyad = personel.Soyad;
-                existing.DogumTarihi = personel.DogumTarihi;
-                existing.MedeniDurum = personel.MedeniDurum;
-                existing.Adres = personel.Adres;
-                existing.Telefon = personel.Telefon;
-                existing.Email = personel.Email;
-                existing.Cinsiyet = personel.Cinsiyet;
+                // Temel bilgiler
+                existing.Ad = model.Ad;
+                existing.Soyad = model.Soyad;
+                existing.DogumTarihi = model.DogumTarihi;
+                existing.MedeniDurum = model.MedeniDurum;
+                existing.Adres = model.Adres;
+                existing.Telefon = model.Telefon;
+                existing.Email = model.Email;
+                existing.Cinsiyet = model.Cinsiyet;
 
-                // Clear and update school information
+                // Okul bilgileri sıfırlanıp yeniden ekleniyor
                 db.OkulBilgileri.RemoveRange(existing.OkulBilgileri);
-                foreach (var okul in personel.OkulBilgileri ?? new List<OkulBilgileri>())
+                if (model.OkulBilgileri != null)
                 {
-                    if (string.IsNullOrWhiteSpace(okul.OkulAdi) && string.IsNullOrWhiteSpace(okul.BolumAdi))
-                        continue;
-
-                    existing.OkulBilgileri.Add(new OkulBilgileri
+                    foreach (var okul in model.OkulBilgileri)
                     {
-                        OkulAdi = okul.OkulAdi,
-                        BolumAdi = okul.BolumAdi,
-                        MezuniyetYili = okul.MezuniyetYili
-                    });
+                        existing.OkulBilgileri.Add(new OkulBilgileri
+                        {
+                            OkulAdi = okul.OkulAdi,
+                            BolumAdi = okul.BolumAdi,
+                            MezuniyetYili = okul.MezuniyetYili
+                        });
+                    }
                 }
 
-                // Clear and update work history
+                // İş geçmişi sıfırlanıp yeniden ekleniyor
                 db.IsGecmisi.RemoveRange(existing.IsGecmisi);
-                foreach (var isg in personel.IsGecmisi ?? new List<IsGecmisi>())
+                if (model.IsGecmisi != null)
                 {
-                    if (string.IsNullOrWhiteSpace(isg.FirmaAdi) && string.IsNullOrWhiteSpace(isg.Pozisyon))
-                        continue;
-
-                    existing.IsGecmisi.Add(new IsGecmisi
+                    foreach (var isg in model.IsGecmisi)
                     {
-                        FirmaAdi = isg.FirmaAdi,
-                        Pozisyon = isg.Pozisyon,
-                        BaslangicTarihi = isg.BaslangicTarihi,
-                        BitisTarihi = isg.BitisTarihi
-                    });
+                        existing.IsGecmisi.Add(new IsGecmisi
+                        {
+                            FirmaAdi = isg.FirmaAdi,
+                            Pozisyon = isg.Pozisyon,
+                            BaslangicTarihi = isg.BaslangicTarihi,
+                            BitisTarihi = isg.BitisTarihi
+                        });
+                    }
                 }
 
-                // Handle files - updated logic
-                if (personel.Dosyalar != null)
+                // Dosyalar - önceki dosyalar ile güncellenen dosyalar karşılaştırılıyor
+                var existingFiles = existing.Dosyalar.ToList();
+                var updatedFilePaths = model.Dosyalar?.Select(d => d.DosyaYolu).ToList() ?? new List<string>();
+
+                // Silinen dosyalar tespit edilip siliniyor
+                var filesToDelete = existingFiles.Where(d => !updatedFilePaths.Contains(d.DosyaYolu)).ToList();
+                foreach (var fileToDelete in filesToDelete)
                 {
-                    // Get list of file paths that should remain
-                    var filesToKeep = personel.Dosyalar
-                        .Where(d => !string.IsNullOrEmpty(d.DosyaYolu))
-                        .Select(d => d.DosyaYolu)
-                        .ToList();
+                    var physicalPath = Server.MapPath(fileToDelete.DosyaYolu);
+                    db.Dosyalar.Remove(fileToDelete);
 
-                   
-
-                    // Add new files (those that don't exist in the database yet)
-                    foreach (var dosya in personel.Dosyalar)
+                    if (System.IO.File.Exists(physicalPath))
                     {
-                        if (!existing.Dosyalar.Any(d => d.DosyaYolu == dosya.DosyaYolu))
+                        System.IO.File.Delete(physicalPath);
+                    }
+                }
+
+                // Yeni dosyalar ekleniyor
+                if (model.Dosyalar != null && model.Dosyalar.Any())
+                {
+                    foreach (var dosya in model.Dosyalar)
+                    {
+                        bool alreadyExists = existing.Dosyalar
+                            .Any(d => d.DosyaYolu == dosya.DosyaYolu);
+
+                        if (!alreadyExists && !string.IsNullOrWhiteSpace(dosya.DosyaYolu))
                         {
                             existing.Dosyalar.Add(new Dosyalar
                             {
                                 DosyaAdi = dosya.DosyaAdi,
-                                DosyaYolu = dosya.DosyaYolu,
                                 DosyaTuru = dosya.DosyaTuru,
+                                DosyaYolu = dosya.DosyaYolu,
                                 YüklenmeTarihi = DateTime.Now
                             });
                         }
-                    }
-                }
-                else
-                {
-                    // If no files were sent, remove all existing files
-                    foreach (var file in existing.Dosyalar.ToList())
-                    {
-                        var filePath = Server.MapPath(file.DosyaYolu);
-                        if (System.IO.File.Exists(filePath))
-                        {
-                            System.IO.File.Delete(filePath);
-                        }
-                        db.Dosyalar.Remove(file);
                     }
                 }
 
@@ -240,9 +240,8 @@ namespace StajProjesi.Controllers
             catch (DbEntityValidationException ex)
             {
                 var errorMessages = ex.EntityValidationErrors
-                    .SelectMany(x => x.ValidationErrors)
-                    .Select(x => $"{x.PropertyName}: {x.ErrorMessage}");
-
+                    .SelectMany(e => e.ValidationErrors)
+                    .Select(e => $"{e.PropertyName}: {e.ErrorMessage}");
                 var fullErrorMessage = string.Join("; ", errorMessages);
                 return Json(new { success = false, error = fullErrorMessage });
             }
@@ -253,10 +252,24 @@ namespace StajProjesi.Controllers
         }
 
 
-        public ActionResult Liste()
+        public ActionResult Liste(string sortBy = "Ad", string sortOrder = "asc")
         {
-            var personeller = db.Personeller.ToList();
-            return View("Liste", personeller); // Views/Personel/Liste.cshtml
+            var personeller = db.Personeller.AsQueryable();
+
+            switch (sortBy.ToLower())
+            {
+                case "soyad":
+                    personeller = sortOrder == "desc" ? personeller.OrderByDescending(p => p.Soyad) : personeller.OrderBy(p => p.Soyad);
+                    break;
+                case "dogumtarihi":
+                    personeller = sortOrder == "desc" ? personeller.OrderByDescending(p => p.DogumTarihi) : personeller.OrderBy(p => p.DogumTarihi);
+                    break;
+                default:
+                    personeller = sortOrder == "desc" ? personeller.OrderByDescending(p => p.Ad) : personeller.OrderBy(p => p.Ad);
+                    break;
+            }
+
+            return View("Liste", personeller.ToList());
         }
 
 

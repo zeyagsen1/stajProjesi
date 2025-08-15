@@ -1,8 +1,12 @@
-﻿@{
+﻿@model StajProjesi.Models.Personeller
+@using System.Linq
+
+@{
     Layout = null;
     var cinsiyet = (Model.Cinsiyet ?? "").Trim().ToLower();
+    var x = Model.Dosyalar.FirstOrDefault(d => d.DosyaTuru == "pdf")?.DosyaYolu;
 }
-@model StajProjesi.Models.Personeller
+
 
 <!DOCTYPE html>
 <html>
@@ -23,7 +27,7 @@
         <h2 class="text-center">Personel Düzenle</h2>
 
         <input type="hidden" id="personelId" value="@Model.PersonelId" />
-
+        <input type="hidden" name="yenidosyaID" value="@Model.Dosyalar?.FirstOrDefault(d => d.DosyaTuru == " pdf")?.DosyaYolu" />
         <!-- Kişisel Bilgiler -->
         <div class="mb-3">
             <label>Ad</label>
@@ -112,81 +116,95 @@
             <label>Mevcut Dosya</label><br />
             @if (Model.Dosyalar != null && Model.Dosyalar.Any())
             {
-                foreach (var dosya in Model.Dosyalar)
-                {
-                    var uzanti = System.IO.Path.GetExtension(dosya.DosyaYolu)?.ToLower();
-                    <div class="mb-2 file-container" data-fileid="@dosya.DosyaId">
-                        @if (uzanti == ".pdf")
+                <!-- Image Section -->
+                <div class="mb-3 mt-4">
+                    <h5>Yüklenmiş Görseller</h5>
+                    <div class="row">
+                        @foreach (var dosya in Model.Dosyalar)
                         {
-                            <div>
-                                <label>Yüklenmiş PDF:</label>
-                                <button class="btn btn-sm btn-danger delete-file float-end" data-fileid="@dosya.DosyaId">Sil</button>
-                                <br />
-                                <embed src="@Url.Content(dosya.DosyaYolu)" type="application/pdf" width="400px" height="300px" />
-                            </div>
-                        }
-                        else if (uzanti == ".jpg" || uzanti == ".jpeg" || uzanti == ".png")
-                        {
-                            <div>
-                                <label>Yüklenmiş Görsel:</label>
-                                <button class="btn btn-sm btn-danger delete-file float-end" data-fileid="@dosya.DosyaId">Sil</button>
-                                <br />
-                                <img src="@Url.Content(dosya.DosyaYolu)" class="image" />
-                            </div>
+                            var yol = dosya.DosyaYolu?.ToLower();
+                            if (!string.IsNullOrEmpty(yol) && (yol.EndsWith(".jpg") || yol.EndsWith(".jpeg") || yol.EndsWith(".png")))
+                            {
+                                <div class="col-md-3 file-container mb-3" data-fileid="@dosya.DosyaId">
+                                    <img src="@Url.Content(dosya.DosyaYolu)" class="img-thumbnail image" />
+                                    <button class="btn btn-sm btn-danger mt-2 delete-file w-100" data-fileid="@dosya.DosyaId">Sil</button>
+                                </div>
+                            }
                         }
                     </div>
-                }
+                </div>
+
+                <!-- PDF Section -->
+                <div class="mb-3 mt-4">
+                    <h5>Yüklenmiş PDF Dosyaları</h5>
+                    <div class="row">
+                        @foreach (var dosya in Model.Dosyalar)
+                        {
+                            var yol = dosya.DosyaYolu?.ToLower();
+                            if (!string.IsNullOrEmpty(yol) && yol.EndsWith(".pdf"))
+                            {
+                                <div class="col-md-6 file-container mb-3" data-fileid="@dosya.DosyaId">
+                                    <embed src="@Url.Content(dosya.DosyaYolu)" type="application/pdf" style="width: 100%; aspect-ratio: 4/3; object-fit: contain;" />
+                                    <button class="btn btn-sm btn-danger mt-2 delete-file w-100" data-fileid="@dosya.DosyaId">Sil</button>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
             }
         </div>
-        }
-        }
-        }
 
 
-        }
+
+
+
     </div>
 
-        <!-- Resim Yükle -->
-        <div class="mb-3">
-            <label>Yeni Resim Yükle</label>
-            <input type="file" id="imageUpload" class="form-control" accept=".jpeg, .jpg, .png" />
-            <input type="hidden" id="hiddenImagePath" value="@Model.Dosyalar?.FirstOrDefault(d => d.DosyaTuru == " jpeg" || d.DosyaTuru= ="jpg" || d.DosyaTuru= ="png" )?.DosyaYolu" />
-            <div id="imagePreview" class="mt-2"></div>
-        </div>
-
-        <!-- PDF Yükle -->
-        <div class="mb-3">
-            <label>Yeni PDF Yükle</label>
-            <input type="file" id="pdfUpload" class="form-control" accept=".pdf" />
-            <input type="hidden" id="hiddenPdfPath" value="@Model.Dosyalar?.FirstOrDefault(d => d.DosyaTuru == " pdf")?.DosyaYolu" />
-            <div id="pdfPreview" class="mt-2"></div>
-        </div>
-
-
-        <div class="text-center mt-4">
-            <button id="guncelle" class="btn btn-success">Güncelle</button>
-        </div>
+    <!-- Resim Yükle -->
+    <div class="mb-3">
+        <label>Yeni Resim Yükle</label>
+        <input type="file" id="imageUpload" class="form-control" accept=".jpeg, .jpg, .png" />
+        <input type="hidden" id="hiddenImagePath" value="@Model.Dosyalar?.FirstOrDefault(d => d.DosyaTuru == " jpeg" || d.DosyaTuru= ="jpg" || d.DosyaTuru= ="png" )?.DosyaYolu" />
+        <div id="imagePreview" class="mt-2"></div>
     </div>
+
+    <!-- PDF Yükle -->
+    <div class="mb-3">
+        <label>Yeni PDF Yükle</label>
+        <input type="file" id="pdfUpload" class="form-control" accept=".pdf" />
+        <input type="hidden" id="hiddenPdfPath" value="@Model.Dosyalar?.FirstOrDefault(d => d.DosyaTuru == " pdf")?.DosyaYolu" />
+        <div id="pdfPreview" class="mt-2"></div>
+    </div>
+
+
+    <div class="text-center mt-4">
+        <button id="guncelle" class="btn btn-success">Güncelle</button>
+    </div>
+
+    <div class="text-center mt-4">
+        <button id="vazgec" class="btn btn-success">Vazgeç</button>
+    </div>
+
     <script>
         // Add new school
         $('#okulEkle').click(function () {
             $('#okulTable tbody').append(`
-                <tr>
-                    <td><input type="text" class="form-control" /></td>
-                    <td><input type="text" class="form-control" /></td>
-                    <td><input type="text" class="form-control" /></td>
-                </tr>`);
+                                <tr>
+                                    <td><input type="text" class="form-control" /></td>
+                                    <td><input type="text" class="form-control" /></td>
+                                    <td><input type="text" class="form-control" /></td>
+                                </tr>`);
         });
 
         // Add new job
         $('#isEkle').click(function () {
             $('#isTable tbody').append(`
-                <tr>
-                    <td><input type="text" class="form-control" /></td>
-                    <td><input type="text" class="form-control" /></td>
-                    <td><input type="date" class="form-control" /></td>
-                    <td><input type="date" class="form-control" /></td>
-                </tr>`);
+                                <tr>
+                                    <td><input type="text" class="form-control" /></td>
+                                    <td><input type="text" class="form-control" /></td>
+                                    <td><input type="date" class="form-control" /></td>
+                                    <td><input type="date" class="form-control" /></td>
+                                </tr>`);
         });
 
         // Handle image upload
@@ -276,23 +294,29 @@
             const imagePath = $('#hiddenImagePath').val();
             const pdfPath = $('#hiddenPdfPath').val();
 
-            if (imagePath) {
-                personel.Dosyalar.push({
-                    DosyaAdi: imagePath.split('/').pop(),
-                    DosyaTuru: imagePath.split('.').pop(),
-                    DosyaYolu: imagePath,
-                    YuklenmeTarihi: new Date()
-                });
+            // Only set Dosyalar if needed
+            if (imagePath || pdfPath) {
+                personel.Dosyalar = [];
+
+                if (imagePath) {
+                    personel.Dosyalar.push({
+                        DosyaAdi: imagePath.split('/').pop(),
+                        DosyaTuru: imagePath.split('.').pop(),
+                        DosyaYolu: imagePath,
+                        YuklenmeTarihi: new Date()
+                    });
+                }
+
+                if (pdfPath) {
+                    personel.Dosyalar.push({
+                        DosyaAdi: pdfPath.split('/').pop(),
+                        DosyaTuru: pdfPath.split('.').pop(),
+                        DosyaYolu: pdfPath,
+                        YuklenmeTarihi: new Date()
+                    });
+                }
             }
 
-            if (pdfPath) {
-                personel.Dosyalar.push({
-                    DosyaAdi: pdfPath.split('/').pop(),
-                    DosyaTuru: pdfPath.split('.').pop(),
-                    DosyaYolu: pdfPath,
-                    YuklenmeTarihi: new Date()
-                });
-            }
 
             // Send to backend
             $.ajax({
@@ -322,34 +346,42 @@
         // Handle file deletion
         $(document).on('click', '.delete-file', function (e) {
             e.preventDefault();
-            const fileId = $(this).data('fileid');
 
-            if (confirm('Bu dosyayı silmek istediğinize emin misiniz?')) {
-                $.ajax({
-                    url: '/Personel/DeleteFile',
-                    type: 'POST',
-                    data: { id: fileId },
-                    success: function (res) {
-                        if (res.success) {
-                            // Remove the file container from view
-                            $(`.file-container[data-fileid="${fileId}"]`).remove();
-                            // Also clear the corresponding hidden field if this was the current file
-                            if ($('#hiddenImagePath').val().includes(res.filePath)) {
-                                $('#hiddenImagePath').val('');
-                            }
-                            if ($('#hiddenPdfPath').val().includes(res.filePath)) {
-                                $('#hiddenPdfPath').val('');
-                            }
-                        } else {
-                            alert('Silme işlemi başarısız: ' + res.error);
-                        }
-                    },
-                    error: function () {
-                        alert('Sunucu hatası oluştu.');
-                    }
+            if (confirm('Bu dosyayı sadece ekrandan silmek istiyor musunuz?')) {
+                const fileContainer = $(this).closest('.file-container');
+                const fileId = fileContainer.data('fileid');
+                const filePath = fileContainer.find('img, embed').attr('src') || fileContainer.find('a').attr('href');
+
+                // DOM'dan kaldır
+                fileContainer.fadeOut(300, function () {
+                    $(this).remove();
                 });
+
+                // Hidden alanlardan temizle
+                const hiddenImage = $('#hiddenImagePath');
+                const hiddenPdf = $('#hiddenPdfPath');
+
+                if (hiddenImage.val() && hiddenImage.val().includes(filePath)) {
+                    hiddenImage.val('');
+                }
+
+                if (hiddenPdf.val() && hiddenPdf.val().includes(filePath)) {
+                    hiddenPdf.val('');
+                }
             }
         });
+
+
+
+        // Handle "Vazgeç" button click
+        $('#vazgec').click(function () {
+            if (confirm("Değişiklikler kaydedilmeyecek. Devam etmek istiyor musunuz?")) {
+                window.location.href = "/Personel/Liste";
+            }
+        });
+
+
+
     </script>
 
 </body>

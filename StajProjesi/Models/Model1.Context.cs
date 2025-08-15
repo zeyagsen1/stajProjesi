@@ -13,13 +13,11 @@ namespace StajProjesi.Models
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class IKProjectEntities : DbContext
+    public partial class IKProjectEntities1 : DbContext
     {
-        public IKProjectEntities()
-            : base("name=IKProjectEntities")
+        public IKProjectEntities1()
+            : base("name=IKProjectEntities1")
         {
-            this.Configuration.LazyLoadingEnabled = true;  
-            this.Configuration.ProxyCreationEnabled = true;
         }
     
         protected override void OnModelCreating(DbModelBuilder modelBuilder)

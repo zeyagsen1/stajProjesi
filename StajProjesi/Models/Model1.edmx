@@ -4,16 +4,16 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-    <Schema Namespace="IKProjectModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+      <Schema Namespace="IKProjectModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Dosyalar">
           <Key>
             <PropertyRef Name="DosyaId" />
           </Key>
           <Property Name="DosyaId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="PersonelId" Type="int" Nullable="false" />
-          <Property Name="DosyaYolu" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="PersonelId" Type="int" />
+          <Property Name="DosyaYolu" Type="nvarchar" MaxLength="255" />
           <Property Name="YüklenmeTarihi" Type="datetime" />
-          <Property Name="DosyaTuru" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="DosyaTuru" Type="nvarchar" MaxLength="20" />
           <Property Name="DosyaAdi" Type="nvarchar" MaxLength="50" />
         </EntityType>
         <EntityType Name="IsGecmisi">
@@ -62,7 +62,7 @@
           <Property Name="definition" Type="varbinary(max)" />
         </EntityType>
         <Association Name="FK__Dosyalar__Person__534D60F1">
-          <End Role="Personeller" Type="Self.Personeller" Multiplicity="1">
+          <End Role="Personeller" Type="Self.Personeller" Multiplicity="0..1">
             <OnDelete Action="Cascade" />
           </End>
           <End Role="Dosyalar" Type="Self.Dosyalar" Multiplicity="*" />
@@ -122,7 +122,8 @@
             <End Role="OkulBilgileri" EntitySet="OkulBilgileri" />
           </AssociationSet>
         </EntityContainer>
-      </Schema></edmx:StorageModels>
+      </Schema>
+    </edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="IKProjectModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -131,10 +132,10 @@
             <PropertyRef Name="DosyaId" />
           </Key>
           <Property Name="DosyaId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="PersonelId" Type="Int32" Nullable="false" />
-          <Property Name="DosyaYolu" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PersonelId" Type="Int32" />
+          <Property Name="DosyaYolu" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="YüklenmeTarihi" Type="DateTime" Precision="3" />
-          <Property Name="DosyaTuru" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="DosyaTuru" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
           <Property Name="DosyaAdi" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="Personeller" Relationship="Self.FK__Dosyalar__Person__534D60F1" FromRole="Dosyalar" ToRole="Personeller" />
         </EntityType>
@@ -189,7 +190,7 @@
           <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
         </EntityType>
         <Association Name="FK__Dosyalar__Person__534D60F1">
-          <End Role="Personeller" Type="Self.Personeller" Multiplicity="1">
+          <End Role="Personeller" Type="Self.Personeller" Multiplicity="0..1">
             <OnDelete Action="Cascade" />
           </End>
           <End Role="Dosyalar" Type="Self.Dosyalar" Multiplicity="*" />
@@ -230,7 +231,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityContainer Name="IKProjectEntities" annotation:LazyLoadingEnabled="true">
+        <EntityContainer Name="IKProjectEntities1" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="Dosyalar" EntityType="Self.Dosyalar" />
           <EntitySet Name="IsGecmisi" EntityType="Self.IsGecmisi" />
           <EntitySet Name="OkulBilgileri" EntityType="Self.OkulBilgileri" />
@@ -254,7 +255,7 @@
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="IKProjectModelStoreContainer" CdmEntityContainer="IKProjectEntities">
+        <EntityContainerMapping StorageEntityContainer="IKProjectModelStoreContainer" CdmEntityContainer="IKProjectEntities1">
           <EntitySetMapping Name="Dosyalar">
             <EntityTypeMapping TypeName="IKProjectModel.Dosyalar">
               <MappingFragment StoreEntitySet="Dosyalar">

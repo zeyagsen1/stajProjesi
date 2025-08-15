@@ -15,7 +15,7 @@ namespace StajProjesi.Models
     public partial class Dosyalar
     {
         public int DosyaId { get; set; }
-        public int PersonelId { get; set; }
+        public Nullable<int> PersonelId { get; set; }
         public string DosyaYolu { get; set; }
         public Nullable<System.DateTime> YüklenmeTarihi { get; set; }
         public string DosyaTuru { get; set; }

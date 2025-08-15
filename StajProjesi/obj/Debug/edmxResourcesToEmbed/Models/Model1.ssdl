@@ -5,10 +5,10 @@
       <PropertyRef Name="DosyaId" />
     </Key>
     <Property Name="DosyaId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-    <Property Name="PersonelId" Type="int" Nullable="false" />
-    <Property Name="DosyaYolu" Type="nvarchar" MaxLength="255" Nullable="false" />
+    <Property Name="PersonelId" Type="int" />
+    <Property Name="DosyaYolu" Type="nvarchar" MaxLength="255" />
     <Property Name="YüklenmeTarihi" Type="datetime" />
-    <Property Name="DosyaTuru" Type="nvarchar" MaxLength="20" Nullable="false" />
+    <Property Name="DosyaTuru" Type="nvarchar" MaxLength="20" />
     <Property Name="DosyaAdi" Type="nvarchar" MaxLength="50" />
   </EntityType>
   <EntityType Name="IsGecmisi">
@@ -57,7 +57,7 @@
     <Property Name="definition" Type="varbinary(max)" />
   </EntityType>
   <Association Name="FK__Dosyalar__Person__534D60F1">
-    <End Role="Personeller" Type="Self.Personeller" Multiplicity="1">
+    <End Role="Personeller" Type="Self.Personeller" Multiplicity="0..1">
       <OnDelete Action="Cascade" />
     </End>
     <End Role="Dosyalar" Type="Self.Dosyalar" Multiplicity="*" />

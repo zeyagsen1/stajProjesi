@@ -1,7 +1,7 @@
 ﻿@model List<StajProjesi.Models.Personeller>
 
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml"; // Eğer Layout varsa
+    Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Personel Listesi";
 }
 
@@ -11,13 +11,13 @@
 <div class="container mt-5">
     <h2 class="text-center mb-4">Personel Listesi</h2>
 
-    <table class="table table-bordered table-striped">
+    <table class="table table-bordered table-striped" id="personelTable">
         <thead class="table-dark">
             <tr>
-                <th>Ad</th>
-                <th>Soyad</th>
-                <th>Telefon</th>
-                <th>Email</th>
+                <th class="sortable" data-sort="ad">Ad &#x25B2;&#x25BC;</th>
+                <th class="sortable" data-sort="soyad">Soyad &#x25B2;&#x25BC;</th>
+                <th class="sortable" data-sort="telefon">Telefon &#x25B2;&#x25BC;</th>
+                <th class="sortable" data-sort="email">Email &#x25B2;&#x25BC;</th>
                 <th>İşlem</th>
             </tr>
         </thead>
@@ -25,10 +25,10 @@
             @foreach (var personel in Model)
             {
                 <tr>
-                    <td>@personel.Ad</td>
-                    <td>@personel.Soyad</td>
-                    <td>@personel.Telefon</td>
-                    <td>@personel.Email</td>
+                    <td class="ad">@personel.Ad</td>
+                    <td class="soyad">@personel.Soyad</td>
+                    <td class="telefon">@personel.Telefon</td>
+                    <td class="email">@personel.Email</td>
                     <td>
                         <a href="/Personel/Edit/@personel.PersonelId" class="btn btn-sm btn-warning">Düzenle</a>
                         <button class="btn btn-sm btn-danger silBtn" data-id="@personel.PersonelId">Sil</button>
@@ -40,20 +40,51 @@
 </div>
 
 <script>
-    $(document).on('click', '.silBtn', function () {
-        if (!confirm("Bu personeli silmek istediğinize emin misiniz?")) return;
+    $(document).ready(function () {
+        // Sıralama
+        let currentSort = { column: "", asc: true };
 
-        var id = $(this).data("id");
-        $.ajax({
-            url: '/Personel/Delete',
-            type: 'POST',
-            data: { id: id },
-            success: function () {
-                location.reload();
-            },
-            error: function () {
-                alert("Silme işlemi başarısız oldu.");
+        $('.sortable').click(function () {
+            const column = $(this).data('sort');
+
+            if (currentSort.column === column) {
+                currentSort.asc = !currentSort.asc;
+            } else {
+                currentSort = { column: column, asc: true };
             }
+
+            const rows = $('#personelTable tbody tr').get();
+
+            rows.sort(function (a, b) {
+                const A = $(a).find('.' + column).text().toUpperCase();
+                const B = $(b).find('.' + column).text().toUpperCase();
+
+                if (A < B) return currentSort.asc ? -1 : 1;
+                if (A > B) return currentSort.asc ? 1 : -1;
+                return 0;
+            });
+
+            $.each(rows, function (index, row) {
+                $('#personelTable tbody').append(row);
+            });
+        });
+
+        // Silme işlemi
+        $(document).on('click', '.silBtn', function () {
+            if (!confirm("Bu personeli silmek istediğinize emin misiniz?")) return;
+
+            var id = $(this).data("id");
+            $.ajax({
+                url: '/Personel/Delete',
+                type: 'POST',
+                data: { id: id },
+                success: function () {
+                    location.reload();
+                },
+                error: function () {
+                    alert("Silme işlemi başarısız oldu.");
+                }
+            });
         });
     });
 </script>
